@@ -43,7 +43,11 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 <div class="field"><label for="mode">ประเภทงาน</label><select id="mode"><option>Priority</option><option>Basic</option><option>อื่น ๆ</option></select></div>
 </div>
 <div class="grid">
-<div class="field"><label for="minutes">เวลาใช้ทั้งหมด (นาที)</label><input id="minutes" type="number" min="0" step="1" placeholder="ถ้าไม่ทราบเว้นว่างได้"></div>
+<div class="field"><label for="startTime">เวลาเริ่มรับงาน</label><input id="startTime" type="time"></div>
+<div class="field"><label for="endTime">เวลาส่งผู้โดยสารเสร็จ</label><input id="endTime" type="time"></div>
+</div>
+<div class="grid">
+<div class="field"><label for="minutes">เวลาใช้ทั้งหมด (นาที)</label><input id="minutes" type="number" min="0" step="1" placeholder="คำนวณจากเวลาเริ่ม-จบอัตโนมัติ"></div>
 <div class="field"><label for="energy">ค่าไฟต่อกิโล (บาท)</label><input id="energy" type="number" min="0" step="0.01" value="0.60"></div>
 </div>
 <div class="results" aria-live="polite">
@@ -53,7 +57,7 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 <div class="metric"><span>หลังหักค่าไฟโดยประมาณ</span><strong id="afterPower">— บาท</strong></div>
 </div>
 <button class="primary" id="save">บันทึกเที่ยวนี้</button>
-<small class="note">สูตร: ระยะทางรวม = ไปรับ + ไปส่ง · บาท/กม. = รายได้ ÷ ระยะทางรวม · รายได้/ชม. คำนวณเมื่อกรอกเวลา · ค่าไฟเป็นค่าประมาณตามบาท/กม. ที่คุณตั้งไว้</small>
+<small class="note">สูตร: ระยะทางรวม = ไปรับ + ไปส่ง · บาท/กม. = รายได้ ÷ ระยะทางรวม · ระบบคำนวณเวลารวมจากเวลาเริ่มรับงานถึงเวลาส่งเสร็จ (รองรับกรณีข้ามเที่ยงคืน) และยังแก้ไขนาทีเองได้ · ค่าไฟเป็นค่าประมาณตามบาท/กม. ที่คุณตั้งไว้</small>
 </section>
 <section class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:18px;margin:0">ประวัติเที่ยว</h2><button class="secondary" id="export">ส่งออก CSV</button></div>
@@ -72,8 +76,20 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 const $=id=>document.getElementById(id);
 const num=id=>Number($(id).value);
 const fmt=n=>Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function durationFromClock(){
+ const start=$('startTime').value,end=$('endTime').value;
+ if(!start||!end)return null;
+ const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+ let mins=(eh*60+em)-(sh*60+sm);
+ if(mins<0)mins+=24*60;
+ return mins;
+}
 function calc(){
- const p=num('pickup'),d=num('delivery'),f=num('fare'),m=num('minutes'),e=num('energy');
+ const p=num('pickup'),d=num('delivery'),f=num('fare'),e=num('energy');
+ const clockMinutes=durationFromClock();
+ const manualMinutes=$('minutes').value.trim()===''?null:Number($('minutes').value);
+ const m=clockMinutes!==null?clockMinutes:(manualMinutes??0);
+ if(clockMinutes!==null)$('minutes').value=clockMinutes;
  const fields=['pickup','delivery','fare'].every(id=>$(id).value.trim()!=='');
  const valid=fields&&[p,d,f].every(Number.isFinite)&&p>=0&&d>=0&&f>=0&&p+d>0;
  const km=valid?p+d:0;
@@ -83,7 +99,14 @@ function calc(){
  $('afterPower').textContent=valid?fmt(f-km*e)+' บาท':'— บาท';
  return {valid,p,d,f,m,e,km,rate:valid?f/km:0};
 }
-['pickup','delivery','fare','minutes','energy'].forEach(id=>$(id).addEventListener('input',calc));
+['pickup','delivery','fare','minutes','energy','startTime','endTime'].forEach(id=>$(id).addEventListener('input',()=>{
+ if(id==='startTime'||id==='endTime'){
+   const mins=durationFromClock();
+   if(mins!==null)$('minutes').value=mins;
+   else $('minutes').value='';
+ }
+ calc();
+}));
 function read(){try{return JSON.parse(localStorage.getItem('boltCalcTrips')||'[]')}catch{return []}}
 function write(rows){localStorage.setItem('boltCalcTrips',JSON.stringify(rows))}
 function render(){
@@ -95,13 +118,13 @@ function render(){
 }
 $('save').addEventListener('click',()=>{
  const c=calc();if(!c.valid){alert('กรุณากรอกระยะทางไปรับ ระยะทางไปส่ง และรายได้ให้ถูกต้อง');return}
- const rows=read();rows.push({date:new Date().toLocaleString('th-TH'),mode:$('mode').value,km:c.km,fare:c.f,rate:c.rate,minutes:c.m});
+ const rows=read();rows.push({date:new Date().toLocaleString('th-TH'),mode:$('mode').value,pickup:c.p,delivery:c.d,km:c.km,fare:c.f,rate:c.rate,minutes:c.m,startTime:$('startTime').value,endTime:$('endTime').value});
  write(rows);render();alert('บันทึกเที่ยวแล้ว');
 });
 $('clear').addEventListener('click',()=>{if(confirm('ต้องการลบประวัติทั้งหมดใช่ไหม?')){write([]);render()}});
 $('export').addEventListener('click',()=>{
  const rows=read();if(!rows.length){alert('ยังไม่มีประวัติให้ส่งออก');return}
- const csv=[['วันที่','ประเภทงาน','ระยะไปรับ (กม.)','ระยะไปส่ง (กม.)','ระยะรวม (กม.)','รายได้ (บาท)','บาท/กม.','เวลา (นาที)'],...rows.map(r=>[r.date,r.mode,r.pickup,r.delivery,r.km,r.fare,r.rate,r.minutes])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const csv=[['วันที่','ประเภทงาน','เวลาเริ่มรับงาน','เวลาส่งเสร็จ','ระยะไปรับ (กม.)','ระยะไปส่ง (กม.)','ระยะรวม (กม.)','รายได้ (บาท)','บาท/กม.','เวลา (นาที)'],...rows.map(r=>[r.date,r.mode,r.startTime,r.endTime,r.pickup,r.delivery,r.km,r.fare,r.rate,r.minutes])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bolt-trips.csv';a.click();URL.revokeObjectURL(url);
 });
 const originalSave=$('save').onclick;
