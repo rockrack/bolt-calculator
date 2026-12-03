@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Bolt Calculator</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0;padding:20px 14px 40px}.app{max-width:620px;margin:auto}
+header{margin:8px 0 18px}h1{font-size:25px;margin:0 0 5px}p{color:#64748b;margin:0;line-height:1.5}
+.card{background:white;border:1px solid #e5e9f0;border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 5px 18px #17203308}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:650;font-size:14px;margin:0 0 7px}
+input,select{width:100%;padding:13px 12px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;background:#fff;color:#172033}
+input:focus,select:focus{outline:2px solid #93c5fd;border-color:#3b82f6}
+.field{margin:12px 0}.muted{font-size:12px;color:#64748b;margin-top:5px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#f1f5f9;border-radius:13px;padding:13px}
+.metric span{display:block;color:#64748b;font-size:12px}.metric strong{font-size:21px;display:block;margin-top:4px;overflow-wrap:anywhere}
+.primary,button{border:0;border-radius:11px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:#2563eb;color:white;width:100%;margin-top:8px}
+.secondary{background:#e2e8f0;color:#172033}.danger{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e5e9f0;white-space:nowrap}th{color:#64748b}
+.tablewrap{overflow:auto}.empty{color:#64748b;text-align:center;padding:18px 0}
+small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.metric strong{font-size:18px}body{padding:14px 10px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>🚗 Bolt Calculator</h1><p>คำนวณรายได้จากระยะทางจริงทั้งไปรับและไปส่ง พร้อมบันทึกประวัติเที่ยวในเครื่องนี้</p></header>
+<section class="card">
+<h2 style="font-size:18px;margin:0 0 12px">ข้อมูลเที่ยว</h2>
+<div class="grid">
+<div class="field"><label for="pickup">ระยะทางไปรับ (กม.)</label><input id="pickup" type="number" min="0" step="0.01" placeholder="เช่น 5"></div>
+<div class="field"><label for="delivery">ระยะทางไปส่ง (กม.)</label><input id="delivery" type="number" min="0" step="0.01" placeholder="เช่น 18"></div>
+</div>
+<div class="grid">
+<div class="field"><label for="fare">รายได้ (บาท)</label><input id="fare" type="number" min="0" step="0.01" placeholder="เช่น 220"></div>
+<div class="field"><label for="mode">ประเภทงาน</label><select id="mode"><option>Priority</option><option>Basic</option><option>อื่น ๆ</option></select></div>
+</div>
+<div class="grid">
+<div class="field"><label for="minutes">เวลาใช้ทั้งหมด (นาที)</label><input id="minutes" type="number" min="0" step="1" placeholder="ถ้าไม่ทราบเว้นว่างได้"></div>
+<div class="field"><label for="energy">ค่าไฟต่อกิโล (บาท)</label><input id="energy" type="number" min="0" step="0.01" value="0.60"></div>
+</div>
+<div class="results" aria-live="polite">
+<div class="metric"><span>ระยะทางรวม</span><strong id="totalKm">— กม.</strong></div>
+<div class="metric"><span>รายได้ต่อกม.</span><strong id="perKm">— บาท</strong></div>
+<div class="metric"><span>รายได้ต่อชั่วโมง</span><strong id="perHour">— บาท</strong></div>
+<div class="metric"><span>หลังหักค่าไฟโดยประมาณ</span><strong id="afterPower">— บาท</strong></div>
+</div>
+<button class="primary" id="save">บันทึกเที่ยวนี้</button>
+<small class="note">สูตร: ระยะทางรวม = ไปรับ + ไปส่ง · บาท/กม. = รายได้ ÷ ระยะทางรวม · รายได้/ชม. คำนวณเมื่อกรอกเวลา · ค่าไฟเป็นค่าประมาณตามบาท/กม. ที่คุณตั้งไว้</small>
+</section>
+<section class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:18px;margin:0">ประวัติเที่ยว</h2><button class="secondary" id="export">ส่งออก CSV</button></div>
+<div class="results" style="margin-top:13px">
+<div class="metric"><span>รายได้รวม</span><strong id="sumFare">0.00 บาท</strong></div>
+<div class="metric"><span>ระยะทางรวม</span><strong id="sumKm">0.00 กม.</strong></div>
+<div class="metric"><span>เฉลี่ยรายได้/กม.</span><strong id="avgKm">— บาท</strong></div>
+<div class="metric"><span>จำนวนเที่ยว</span><strong id="tripCount">0</strong></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>วันที่</th><th>ประเภท</th><th>กม.รวม</th><th>รายได้</th><th>บาท/กม.</th></tr></thead><tbody id="history"></tbody></table></div>
+<div class="actions"><button class="danger" id="clear">ลบประวัติทั้งหมด</button></div>
+<small class="note">ประวัติเก็บไว้ในพื้นที่จัดเก็บของเบราว์เซอร์บนอุปกรณ์นี้ ไม่ได้ส่งไปเซิร์ฟเวอร์ หากล้างข้อมูลเว็บไซต์หรือเปลี่ยนอุปกรณ์ ประวัติอาจหายได้ ควรส่งออก CSV สำรองเป็นระยะ</small>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value);
+const fmt=n=>Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calc(){
+ const p=num('pickup'),d=num('delivery'),f=num('fare'),m=num('minutes'),e=num('energy');
+ const fields=['pickup','delivery','fare'].every(id=>$(id).value.trim()!=='');
+ const valid=fields&&[p,d,f].every(Number.isFinite)&&p>=0&&d>=0&&f>=0&&p+d>0;
+ const km=valid?p+d:0;
+ $('totalKm').textContent=valid?fmt(km)+' กม.':'— กม.';
+ $('perKm').textContent=valid?fmt(f/km)+' บาท':'— บาท';
+ $('perHour').textContent=valid&&m>0?fmt(f/(m/60))+' บาท':'— บาท';
+ $('afterPower').textContent=valid?fmt(f-km*e)+' บาท':'— บาท';
+ return {valid,p,d,f,m,e,km,rate:valid?f/km:0};
+}
+['pickup','delivery','fare','minutes','energy'].forEach(id=>$(id).addEventListener('input',calc));
+function read(){try{return JSON.parse(localStorage.getItem('boltCalcTrips')||'[]')}catch{return []}}
+function write(rows){localStorage.setItem('boltCalcTrips',JSON.stringify(rows))}
+function render(){
+ const rows=read(),km=rows.reduce((a,r)=>a+r.km,0),fare=rows.reduce((a,r)=>a+r.fare,0);
+ $('sumFare').textContent=fmt(fare)+' บาท';$('sumKm').textContent=fmt(km)+' กม.';
+ $('avgKm').textContent=km?fmt(fare/km)+' บาท':'— บาท';$('tripCount').textContent=rows.length;
+ $('history').innerHTML=rows.slice().reverse().map(r=>`<tr><td>${r.date}</td><td>${r.mode}</td><td>${fmt(r.km)}</td><td>${fmt(r.fare)}</td><td>${fmt(r.rate)}</td></tr>`).join('');
+ if(!rows.length)$('history').innerHTML='<tr><td colspan="5" class="empty">ยังไม่มีประวัติเที่ยว</td></tr>';
+}
+$('save').addEventListener('click',()=>{
+ const c=calc();if(!c.valid){alert('กรุณากรอกระยะทางไปรับ ระยะทางไปส่ง และรายได้ให้ถูกต้อง');return}
+ const rows=read();rows.push({date:new Date().toLocaleString('th-TH'),mode:$('mode').value,km:c.km,fare:c.f,rate:c.rate,minutes:c.m});
+ write(rows);render();alert('บันทึกเที่ยวแล้ว');
+});
+$('clear').addEventListener('click',()=>{if(confirm('ต้องการลบประวัติทั้งหมดใช่ไหม?')){write([]);render()}});
+$('export').addEventListener('click',()=>{
+ const rows=read();if(!rows.length){alert('ยังไม่มีประวัติให้ส่งออก');return}
+ const csv=[['วันที่','ประเภทงาน','ระยะไปรับ (กม.)','ระยะไปส่ง (กม.)','ระยะรวม (กม.)','รายได้ (บาท)','บาท/กม.','เวลา (นาที)'],...rows.map(r=>[r.date,r.mode,r.pickup,r.delivery,r.km,r.fare,r.rate,r.minutes])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bolt-trips.csv';a.click();URL.revokeObjectURL(url);
+});
+const originalSave=$('save').onclick;
+$('save').addEventListener('click',()=>{const c=calc();if(c.valid){const rows=read();rows[rows.length-1].pickup=c.p;rows[rows.length-1].delivery=c.d;write(rows);render()}});
+render();calc();
+</script>
+</body>
+</html>
