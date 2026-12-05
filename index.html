@@ -31,16 +31,20 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 </head>
 <body>
 <main class="app">
-<header><h1>🚗 Bolt Calculator</h1><p>คำนวณรายได้จากระยะทางจริงทั้งไปรับและไปส่ง พร้อมบันทึกประวัติเที่ยวในเครื่องนี้</p></header>
+<header><h1>🚗 Bolt / Grab Calculator</h1><p>คำนวณรายได้จากระยะทางจริงทั้งไปรับและไปส่ง พร้อมบันทึกประวัติเที่ยวในเครื่องนี้</p></header>
 <section class="card">
 <h2 style="font-size:18px;margin:0 0 12px">ข้อมูลเที่ยว</h2>
+<div class="grid">
+<div class="field"><label for="tripDate">วันที่เดินทาง</label><input id="tripDate" type="date"></div>
+<div class="field"><label for="platform">แพลตฟอร์ม</label><select id="platform"><option value="Bolt">Bolt</option><option value="Grab">Grab</option></select></div>
+</div>
 <div class="grid">
 <div class="field"><label for="pickup">ระยะทางไปรับ (กม.)</label><input id="pickup" type="number" min="0" step="0.01" placeholder="เช่น 5"></div>
 <div class="field"><label for="delivery">ระยะทางไปส่ง (กม.)</label><input id="delivery" type="number" min="0" step="0.01" placeholder="เช่น 18"></div>
 </div>
 <div class="grid">
 <div class="field"><label for="fare">รายได้ (บาท)</label><input id="fare" type="number" min="0" step="0.01" placeholder="เช่น 220"></div>
-<div class="field"><label for="mode">ประเภทงาน</label><select id="mode"><option>Priority</option><option>Basic</option><option>อื่น ๆ</option></select></div>
+<div class="field"><label for="mode">ประเภทงาน</label><select id="mode"><option>Priority</option><option>Basic</option><option>Grab</option><option>อื่น ๆ</option></select></div>
 </div>
 <div class="grid">
 <div class="field"><label for="startTime">เวลาเริ่มรับงาน</label><input id="startTime" type="time"></div>
@@ -67,7 +71,7 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 <div class="metric"><span>เฉลี่ยรายได้/กม.</span><strong id="avgKm">— บาท</strong></div>
 <div class="metric"><span>จำนวนเที่ยว</span><strong id="tripCount">0</strong></div>
 </div>
-<div class="tablewrap"><table><thead><tr><th>วันที่</th><th>ประเภท</th><th>กม.รวม</th><th>รายได้</th><th>บาท/กม.</th></tr></thead><tbody id="history"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>วันที่</th><th>แพลตฟอร์ม</th><th>ประเภท</th><th>กม.รวม</th><th>รายได้</th><th>บาท/กม.</th></tr></thead><tbody id="history"></tbody></table></div>
 <div class="actions"><button class="danger" id="clear">ลบประวัติทั้งหมด</button></div>
 <small class="note">ประวัติเก็บไว้ในพื้นที่จัดเก็บของเบราว์เซอร์บนอุปกรณ์นี้ ไม่ได้ส่งไปเซิร์ฟเวอร์ หากล้างข้อมูลเว็บไซต์หรือเปลี่ยนอุปกรณ์ ประวัติอาจหายได้ ควรส่งออก CSV สำรองเป็นระยะ</small>
 </section>
@@ -76,6 +80,11 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 const $=id=>document.getElementById(id);
 const num=id=>Number($(id).value);
 const fmt=n=>Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function localDateISO(){
+ const d=new Date(),tz=d.getTimezoneOffset();
+ return new Date(d.getTime()-tz*60000).toISOString().slice(0,10);
+}
+$('tripDate').value=localDateISO();
 function durationFromClock(){
  const start=$('startTime').value,end=$('endTime').value;
  if(!start||!end)return null;
@@ -113,19 +122,19 @@ function render(){
  const rows=read(),km=rows.reduce((a,r)=>a+r.km,0),fare=rows.reduce((a,r)=>a+r.fare,0);
  $('sumFare').textContent=fmt(fare)+' บาท';$('sumKm').textContent=fmt(km)+' กม.';
  $('avgKm').textContent=km?fmt(fare/km)+' บาท':'— บาท';$('tripCount').textContent=rows.length;
- $('history').innerHTML=rows.slice().reverse().map(r=>`<tr><td>${r.date}</td><td>${r.mode}</td><td>${fmt(r.km)}</td><td>${fmt(r.fare)}</td><td>${fmt(r.rate)}</td></tr>`).join('');
- if(!rows.length)$('history').innerHTML='<tr><td colspan="5" class="empty">ยังไม่มีประวัติเที่ยว</td></tr>';
+ $('history').innerHTML=rows.slice().reverse().map(r=>`<tr><td>${r.date}</td><td>${r.platform||'Bolt'}</td><td>${r.mode}</td><td>${fmt(r.km)}</td><td>${fmt(r.fare)}</td><td>${fmt(r.rate)}</td></tr>`).join('');
+ if(!rows.length)$('history').innerHTML='<tr><td colspan="6" class="empty">ยังไม่มีประวัติเที่ยว</td></tr>';
 }
 $('save').addEventListener('click',()=>{
  const c=calc();if(!c.valid){alert('กรุณากรอกระยะทางไปรับ ระยะทางไปส่ง และรายได้ให้ถูกต้อง');return}
- const rows=read();rows.push({date:new Date().toLocaleString('th-TH'),mode:$('mode').value,pickup:c.p,delivery:c.d,km:c.km,fare:c.f,rate:c.rate,minutes:c.m,startTime:$('startTime').value,endTime:$('endTime').value});
+ const rows=read();rows.push({date:$('tripDate').value||localDateISO(),platform:$('platform').value,mode:$('mode').value,pickup:c.p,delivery:c.d,km:c.km,fare:c.f,rate:c.rate,minutes:c.m,startTime:$('startTime').value,endTime:$('endTime').value});
  write(rows);render();alert('บันทึกเที่ยวแล้ว');
 });
 $('clear').addEventListener('click',()=>{if(confirm('ต้องการลบประวัติทั้งหมดใช่ไหม?')){write([]);render()}});
 $('export').addEventListener('click',()=>{
  const rows=read();if(!rows.length){alert('ยังไม่มีประวัติให้ส่งออก');return}
- const csv=[['วันที่','ประเภทงาน','เวลาเริ่มรับงาน','เวลาส่งเสร็จ','ระยะไปรับ (กม.)','ระยะไปส่ง (กม.)','ระยะรวม (กม.)','รายได้ (บาท)','บาท/กม.','เวลา (นาที)'],...rows.map(r=>[r.date,r.mode,r.startTime,r.endTime,r.pickup,r.delivery,r.km,r.fare,r.rate,r.minutes])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
- const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bolt-trips.csv';a.click();URL.revokeObjectURL(url);
+ const csv=[['วันที่','แพลตฟอร์ม','ประเภทงาน','เวลาเริ่มรับงาน','เวลาส่งเสร็จ','ระยะไปรับ (กม.)','ระยะไปส่ง (กม.)','ระยะรวม (กม.)','รายได้ (บาท)','บาท/กม.','เวลา (นาที)'],...rows.map(r=>[r.date,r.platform||'Bolt',r.mode,r.startTime,r.endTime,r.pickup,r.delivery,r.km,r.fare,r.rate,r.minutes])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bolt-grab-trips.csv';a.click();URL.revokeObjectURL(url);
 });
 const originalSave=$('save').onclick;
 $('save').addEventListener('click',()=>{const c=calc();if(c.valid){const rows=read();rows[rows.length-1].pickup=c.p;rows[rows.length-1].delivery=c.d;write(rows);render()}});
