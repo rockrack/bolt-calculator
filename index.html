@@ -40,6 +40,12 @@ th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e5e9f0;white-spa
 th{color:#64748b}
 .tablewrap{overflow:auto}
 .empty{color:#64748b;text-align:center;padding:18px 0}
+ .summary-days{margin-top:12px}
+ .summary-days td,.summary-days th{font-size:12px;padding:9px 5px}
+ .summary-platform{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+ .summary-platform .metric strong{font-size:17px}
+ .summary-heading{font-size:16px;margin:0 0 10px}
+ .summary-note{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
 small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 #restoreFile{display:none}
 @media(max-width:420px){
@@ -136,6 +142,57 @@ small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
 <small class="note">
 สูตร: ระยะทางรวม = ไปรับ + ไปส่ง · บาท/กม. = รายได้ ÷ ระยะทางรวม · เวลาคำนวณรองรับข้ามเที่ยงคืน · ค่าไฟเป็นค่าประมาณตามบาท/กม. ที่ตั้งไว้
 </small>
+</section>
+
+<section class="card">
+  <h2 style="font-size:18px;margin:0 0 14px">📊 สรุปรายได้</h2>
+
+  <div class="field">
+    <h3 class="summary-heading">สรุปรายวัน</h3>
+    <label for="summaryDate">เลือกวันที่</label>
+    <input id="summaryDate" type="date">
+  </div>
+  <div class="results">
+    <div class="metric"><span>รายได้รวม</span><strong id="dayFare">0.00 บาท</strong></div>
+    <div class="metric"><span>ระยะทางรวม</span><strong id="dayKm">0.00 กม.</strong></div>
+    <div class="metric"><span>จำนวนเที่ยว</span><strong id="dayCount">0</strong></div>
+    <div class="metric"><span>รายได้เฉลี่ย/กม.</span><strong id="dayRate">— บาท</strong></div>
+    <div class="metric"><span>ค่าไฟประมาณ</span><strong id="dayEnergy">0.00 บาท</strong></div>
+    <div class="metric"><span>หลังหักค่าไฟ</span><strong id="dayNet">0.00 บาท</strong></div>
+  </div>
+  <div class="summary-platform">
+    <div class="metric"><span>รายได้ Bolt</span><strong id="dayBolt">0.00 บาท</strong></div>
+    <div class="metric"><span>รายได้ Grab</span><strong id="dayGrab">0.00 บาท</strong></div>
+  </div>
+
+  <div class="field" style="margin-top:22px">
+    <h3 class="summary-heading">สรุปรายเดือน</h3>
+    <label for="summaryMonth">เลือกเดือน</label>
+    <input id="summaryMonth" type="month">
+  </div>
+  <div class="results">
+    <div class="metric"><span>รายได้รวม</span><strong id="monthFare">0.00 บาท</strong></div>
+    <div class="metric"><span>ระยะทางรวม</span><strong id="monthKm">0.00 กม.</strong></div>
+    <div class="metric"><span>จำนวนเที่ยว</span><strong id="monthCount">0</strong></div>
+    <div class="metric"><span>รายได้เฉลี่ย/กม.</span><strong id="monthRate">— บาท</strong></div>
+    <div class="metric"><span>ค่าไฟประมาณ</span><strong id="monthEnergy">0.00 บาท</strong></div>
+    <div class="metric"><span>หลังหักค่าไฟ</span><strong id="monthNet">0.00 บาท</strong></div>
+  </div>
+  <div class="summary-platform">
+    <div class="metric"><span>รายได้ Bolt</span><strong id="monthBolt">0.00 บาท</strong></div>
+    <div class="metric"><span>รายได้ Grab</span><strong id="monthGrab">0.00 บาท</strong></div>
+  </div>
+
+  <h3 class="summary-heading" style="margin-top:20px">แยกรายวันในเดือนนี้</h3>
+  <div class="tablewrap summary-days">
+    <table>
+      <thead><tr>
+        <th>วันที่</th><th>เที่ยว</th><th>กม.</th><th>รายได้</th><th>ค่าไฟ</th><th>สุทธิ</th>
+      </tr></thead>
+      <tbody id="monthDays"></tbody>
+    </table>
+  </div>
+  <p class="summary-note">หมายเหตุ: ค่าไฟคำนวณจากค่าไฟต่อกิโลที่บันทึกไว้ในแต่ละเที่ยว หากเป็นประวัติเก่าที่ไม่มีข้อมูลค่าไฟ ระบบจะแสดงค่าไฟเป็น 0 บาท</p>
 </section>
 
 <section class="card">
@@ -365,6 +422,63 @@ function escapeHTML(value){
  })[char]);
 }
 
+function getSummary(rows){
+ const km=rows.reduce((sum,r)=>sum+Number(r.km||0),0);
+ const fare=rows.reduce((sum,r)=>sum+Number(r.fare||0),0);
+ const energy=rows.reduce((sum,r)=>sum+(Number(r.energy||0)*Number(r.km||0)),0);
+ return {
+  km,fare,energy,net:fare-energy,
+  count:rows.length,
+  rate:km?fare/km:0,
+  bolt:rows.filter(r=>(r.platform||'Bolt')==='Bolt').reduce((sum,r)=>sum+Number(r.fare||0),0),
+  grab:rows.filter(r=>r.platform==='Grab').reduce((sum,r)=>sum+Number(r.fare||0),0)
+ };
+}
+
+function showSummary(prefix,rows){
+ const x=getSummary(rows);
+ $(prefix+'Fare').textContent=fmt(x.fare)+' บาท';
+ $(prefix+'Km').textContent=fmt(x.km)+' กม.';
+ $(prefix+'Count').textContent=x.count;
+ $(prefix+'Rate').textContent=x.km?fmt(x.rate)+' บาท':'— บาท';
+ $(prefix+'Energy').textContent=fmt(x.energy)+' บาท';
+ $(prefix+'Net').textContent=fmt(x.net)+' บาท';
+ $(prefix+'Bolt').textContent=fmt(x.bolt)+' บาท';
+ $(prefix+'Grab').textContent=fmt(x.grab)+' บาท';
+}
+
+function renderSummary(rows){
+ const selectedDate=$('summaryDate').value||localDateISO();
+ const selectedMonth=$('summaryMonth').value||localDateISO().slice(0,7);
+ const daily=rows.filter(r=>r.date===selectedDate);
+ const monthly=rows.filter(r=>String(r.date||'').slice(0,7)===selectedMonth);
+
+ showSummary('day',daily);
+ showSummary('month',monthly);
+
+ const byDay={};
+ monthly.forEach(r=>{
+  const date=r.date||'ไม่ระบุวันที่';
+  if(!byDay[date])byDay[date]=[];
+  byDay[date].push(r);
+ });
+
+ const dayRows=Object.keys(byDay).sort((a,b)=>b.localeCompare(a)).map(date=>{
+  const x=getSummary(byDay[date]);
+  return `<tr>
+   <td>${escapeHTML(date)}</td>
+   <td>${x.count}</td>
+   <td>${fmt(x.km)}</td>
+   <td>${fmt(x.fare)}</td>
+   <td>${fmt(x.energy)}</td>
+   <td>${fmt(x.net)}</td>
+  </tr>`;
+ }).join('');
+
+ $('monthDays').innerHTML=dayRows||
+  '<tr><td colspan="6" class="empty">ยังไม่มีข้อมูลในเดือนนี้</td></tr>';
+}
+
 function render(){
  const rows=read();
 
@@ -378,12 +492,12 @@ function render(){
 
  $('history').innerHTML=rows.slice().reverse().map(r=>`
  <tr>
- <td>${escapeHTML(r.date)}</td>
- <td>${escapeHTML(r.platform||'Bolt')}</td>
- <td>${escapeHTML(r.mode)}</td>
- <td>${fmt(Number(r.km)||0)}</td>
- <td>${fmt(Number(r.fare)||0)}</td>
- <td>${fmt(Number(r.rate)||0)}</td>
+  <td>${escapeHTML(r.date)}</td>
+  <td>${escapeHTML(r.platform||'Bolt')}</td>
+  <td>${escapeHTML(r.mode)}</td>
+  <td>${fmt(Number(r.km)||0)}</td>
+  <td>${fmt(Number(r.fare)||0)}</td>
+  <td>${fmt(Number(r.rate)||0)}</td>
  </tr>
  `).join('');
 
@@ -391,6 +505,8 @@ function render(){
   $('history').innerHTML=
    '<tr><td colspan="6" class="empty">ยังไม่มีประวัติเที่ยว</td></tr>';
  }
+
+ renderSummary(rows);
 }
 
 // บันทึกเที่ยว
@@ -604,6 +720,13 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 window.addEventListener('pagehide',saveDraft);
+
+// ตั้งค่าวันที่เริ่มต้นของตัวกรองสรุป
+if(!$('summaryDate').value)$('summaryDate').value=localDateISO();
+if(!$('summaryMonth').value)$('summaryMonth').value=localDateISO().slice(0,7);
+
+$('summaryDate').addEventListener('change',render);
+$('summaryMonth').addEventListener('change',render);
 
 // เริ่มต้น
 render();
