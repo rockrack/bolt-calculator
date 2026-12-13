@@ -1,736 +1,101 @@
-
 <!doctype html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111827">
-<title>Bolt Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06152b">
+<title>Drive Calculator</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f3f5f9}
-*{box-sizing:border-box}
-body{margin:0;padding:20px 14px 40px}
-.app{max-width:620px;margin:auto}
-header{margin:8px 0 18px}
-h1{font-size:25px;margin:0 0 5px}
-p{color:#64748b;margin:0;line-height:1.5}
-.card{background:white;border:1px solid #e5e9f0;border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 5px 18px #17203308}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{display:block;font-weight:650;font-size:14px;margin:0 0 7px}
-input,select{width:100%;padding:13px 12px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;background:#fff;color:#172033}
-input:focus,select:focus{outline:2px solid #93c5fd;border-color:#3b82f6}
-.field{margin:12px 0}
-.muted{font-size:12px;color:#64748b;margin-top:5px}
-.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metric{background:#f1f5f9;border-radius:13px;padding:13px}
-.metric span{display:block;color:#64748b;font-size:12px}
-.metric strong{font-size:21px;display:block;margin-top:4px;overflow-wrap:anywhere}
-.primary,button{border:0;border-radius:11px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
-.primary{background:#2563eb;color:white;width:100%;margin-top:8px}
-.secondary{background:#e2e8f0;color:#172033}
-.backup{background:#dbeafe;color:#1d4ed8}
-.restore{background:#dcfce7;color:#166534}
-.danger{background:#fee2e2;color:#991b1b}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions button{flex:1}
-.status{font-size:12px;color:#15803d;margin-top:10px}
-.status.error{color:#dc2626}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e5e9f0;white-space:nowrap}
-th{color:#64748b}
-.tablewrap{overflow:auto}
-.empty{color:#64748b;text-align:center;padding:18px 0}
- .summary-days{margin-top:12px}
- .summary-days td,.summary-days th{font-size:12px;padding:9px 5px}
- .summary-platform{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
- .summary-platform .metric strong{font-size:17px}
- .summary-heading{font-size:16px;margin:0 0 10px}
- .summary-note{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
-small.note{display:block;color:#64748b;line-height:1.5;margin-top:12px}
-#restoreFile{display:none}
-@media(max-width:420px){
- .grid{grid-template-columns:1fr 1fr}
- .metric strong{font-size:18px}
- body{padding:14px 10px}
-}
+:root{color-scheme:dark;--bg:#061326;--panel:#0c2341;--panel2:#102d52;--line:#24466e;--text:#eff7ff;--muted:#a9c3df;--blue:#08a9f5;--blue2:#0875d1;--bolt:#ff9a24;--boltDark:#4b2708;--grab:#25dc79;--grabDark:#063d29;--yellow:#ffd12d;--red:#ff514e;--profit:#72f36a;--shadow:0 12px 30px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;padding:0 12px 30px;background:radial-gradient(ellipse at top,#103b6c 0,#071a33 35%,var(--bg) 75%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.app{max-width:1050px;margin:auto}.top{padding:22px 4px 18px;border-bottom:2px solid #087ecb;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:14px}.car{font-size:46px;color:#14b8ff}.brand h1{font-size:clamp(25px,5vw,39px);margin:0;font-weight:850;letter-spacing:-1px}.brand h1 span{color:#13baff}.brand p{margin:2px 0 0;color:#b8d7f4;font-size:13px}.top-actions{display:flex;gap:8px}.iconbtn{background:#163b63;border:1px solid #2b5c8a;color:#e9f6ff;border-radius:14px;padding:10px 13px;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.stat{border:1px solid var(--line);border-radius:20px;padding:15px 10px;text-align:center;background:linear-gradient(145deg,#142f4e,#091a30);box-shadow:var(--shadow)}.stat .emoji{font-size:25px}.stat small{display:block;color:#d6e9fb;font-weight:700}.stat strong{display:block;font-size:clamp(21px,4vw,32px);line-height:1.25;margin-top:5px}.yellow{color:var(--yellow)}.green{color:var(--profit)}.cyan{color:#24c8ff}.red{color:var(--red)}
+.card{background:linear-gradient(145deg,#102d50ed,#091b32f5);border:1px solid #244a75;border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.card h2{font-size:20px;margin:0}.datebox{max-width:190px}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field label{display:block;color:#bcd5ee;font-size:13px;margin:0 0 6px;font-weight:650}.field input,.field select{width:100%;min-width:0;border:1px solid #315579;background:#071a31;color:#fff;border-radius:13px;padding:12px 11px;font:inherit;font-size:15px;outline:none}.field input:focus,.field select:focus{border-color:#15baff;box-shadow:0 0 0 2px #0ea5e933}.field{min-width:0}.formbottom{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:10px}.primary,button{border:0;border-radius:13px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer}.primary{background:linear-gradient(135deg,#12b9ff,#0874e5);color:white;min-width:170px}.secondary{background:#183a5f;color:#eaf6ff;border:1px solid #315579}.danger{background:#6f202b;color:#fff}.backup{background:#123e66;color:#dff4ff}.status{color:#72e9a0;font-size:12px;margin-top:10px}.status.error{color:#ff7777}.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}.metric{background:#071a30;border:1px solid #244365;border-radius:14px;padding:12px;min-width:0}.metric span{display:block;color:#a9c5e1;font-size:12px}.metric strong{display:block;font-size:clamp(17px,3vw,23px);margin-top:4px;overflow-wrap:anywhere}.platforms{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:14px 0}.platform{border-radius:21px;padding:15px;border:1px solid;box-shadow:var(--shadow);min-width:0}.platform.bolt{background:linear-gradient(140deg,#57300d,#10233b 82%);border-color:#b56b19}.platform.grab{background:linear-gradient(140deg,#075032,#10233b 82%);border-color:#0cae5d}.platformhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.platformhead h3{margin:0;font-size:20px}.platform.bolt h3,.boltaccent{color:var(--bolt)}.platform.grab h3,.grabaccent{color:var(--grab)}.platformstats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}.platformstats>div+div{border-left:1px solid #55708b}.platformstats small{display:block;color:#d4e5f5}.platformstats strong{display:block;font-size:clamp(17px,3vw,25px);margin:3px 0}.platformstats .income{color:var(--yellow)}.platformstats .distance{color:#29c9ff}.platformstats .net{color:var(--profit)}
+.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.filters .field{flex:1;min-width:150px}.summarydays{max-height:300px;overflow:auto;margin-top:12px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #294563;white-space:nowrap}th{color:#b9d5ee;background:#102a49;position:sticky;top:0}td{color:#eaf4ff}.tag{display:inline-block;padding:4px 9px;border-radius:99px;font-weight:800}.tag.bolt{background:#57300d;color:#ffb24f;border:1px solid #b56b19}.tag.grab{background:#075032;color:#5bf39b;border:1px solid #0cae5d}.rowactions{display:flex;gap:5px}.rowactions button{padding:6px 9px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:18px}.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actionrow button{flex:1}.note{color:#8eabc8;font-size:12px;line-height:1.6;margin:12px 0 0}#restoreFile{display:none}.sectiontitle{margin:22px 0 10px;font-size:16px;color:#d7eaff}.historytools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.historytools button{padding:9px 12px}.footer{text-align:center;color:#6f91b4;font-size:11px;padding:12px}
+@media(max-width:680px){body{padding:0 9px 22px}.top{padding-top:17px}.car{font-size:36px}.brand{gap:8px}.brand p{font-size:11px}.top-actions{display:none}.stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.stat{padding:12px 7px}.card{padding:14px;margin:11px 0;border-radius:18px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.formbottom{grid-template-columns:1fr}.primary{width:100%}.results{grid-template-columns:repeat(2,minmax(0,1fr))}.platforms{gap:8px}.platform{padding:11px 8px}.platformhead h3{font-size:17px}.platformstats small{font-size:11px}.platformstats strong{font-size:17px}.card h2{font-size:18px}.datebox{max-width:145px}.metric{padding:10px}.filters{gap:8px}}
+@media(max-width:370px){.platforms{grid-template-columns:1fr}.brand h1{font-size:24px}.platformstats strong{font-size:20px}}
 </style>
 </head>
-<body>
-<main class="app">
-
-<header>
-<h1>🚗 Bolt / Grab Calculator</h1>
-<p>คำนวณรายได้จากระยะทางจริง พร้อม Auto Save และระบบสำรองข้อมูล</p>
-</header>
-
-<section class="card">
-<h2 style="font-size:18px;margin:0 0 12px">ข้อมูลเที่ยว</h2>
-
-<div class="grid">
-<div class="field">
-<label for="tripDate">วันที่เดินทาง</label>
-<input id="tripDate" type="date">
-</div>
-<div class="field">
-<label for="platform">แพลตฟอร์ม</label>
-<select id="platform">
-<option value="Bolt">Bolt</option>
-<option value="Grab">Grab</option>
-</select>
-</div>
-</div>
-
-<div class="grid">
-<div class="field">
-<label for="pickup">ระยะทางไปรับ (กม.)</label>
-<input id="pickup" type="number" min="0" step="0.01" placeholder="เช่น 5">
-</div>
-<div class="field">
-<label for="delivery">ระยะทางไปส่ง (กม.)</label>
-<input id="delivery" type="number" min="0" step="0.01" placeholder="เช่น 18">
-</div>
-</div>
-
-<div class="grid">
-<div class="field">
-<label for="fare">รายได้ (บาท)</label>
-<input id="fare" type="number" min="0" step="0.01" placeholder="เช่น 220">
-</div>
-<div class="field">
-<label for="mode">ประเภทงาน</label>
-<select id="mode">
-<option>Priority</option>
-<option>Basic</option>
-<option>Grab</option>
-<option>อื่น ๆ</option>
-</select>
-</div>
-</div>
-
-<div class="grid">
-<div class="field">
-<label for="startTime">เวลาเริ่มรับงาน</label>
-<input id="startTime" type="time">
-</div>
-<div class="field">
-<label for="endTime">เวลาส่งผู้โดยสารเสร็จ</label>
-<input id="endTime" type="time">
-</div>
-</div>
-
-<div class="grid">
-<div class="field">
-<label for="minutes">เวลาใช้ทั้งหมด (นาที)</label>
-<input id="minutes" type="number" min="0" step="1" placeholder="คำนวณจากเวลาเริ่ม-จบ">
-</div>
-<div class="field">
-<label for="energy">ค่าไฟต่อกิโล (บาท)</label>
-<input id="energy" type="number" min="0" step="0.01" value="0.60">
-</div>
-</div>
-
-<div class="results" aria-live="polite">
-<div class="metric"><span>ระยะทางรวม</span><strong id="totalKm">— กม.</strong></div>
-<div class="metric"><span>รายได้ต่อกม.</span><strong id="perKm">— บาท</strong></div>
-<div class="metric"><span>รายได้ต่อชั่วโมง</span><strong id="perHour">— บาท</strong></div>
-<div class="metric"><span>หลังหักค่าไฟโดยประมาณ</span><strong id="afterPower">— บาท</strong></div>
-</div>
-
-<button class="primary" id="save">บันทึกเที่ยวนี้</button>
-<div id="saveStatus" class="status">✓ พร้อมบันทึกอัตโนมัติ</div>
-
-<small class="note">
-สูตร: ระยะทางรวม = ไปรับ + ไปส่ง · บาท/กม. = รายได้ ÷ ระยะทางรวม · เวลาคำนวณรองรับข้ามเที่ยงคืน · ค่าไฟเป็นค่าประมาณตามบาท/กม. ที่ตั้งไว้
-</small>
+<body><main class="app">
+<header class="top"><div class="brand"><div class="car">🚘</div><div><h1>Drive <span>Calculator</span></h1><p>Driver Income &amp; Profit Calculator</p></div></div><div class="top-actions"><button class="iconbtn" onclick="document.getElementById('backup').click()" title="Backup">⬇</button><button class="iconbtn" onclick="document.getElementById('summary').scrollIntoView()" title="Summary">▥</button></div></header>
+<section class="stats">
+ <div class="stat"><div class="emoji">🪙</div><small>รายได้รวมวันนี้</small><strong class="yellow" id="topFare">0.00</strong><small>บาท</small></div>
+ <div class="stat"><div class="emoji">🎁</div><small>อินเซนทีฟวันนี้</small><strong class="green" id="topIncentive">0.00</strong><small>บาท</small></div>
+ <div class="stat"><div class="emoji">🛣️</div><small>ระยะทางวันนี้</small><strong class="cyan" id="topKm">0.00</strong><small>กม.</small></div>
+ <div class="stat"><div class="emoji">📈</div><small>กำไรสุทธิวันนี้</small><strong class="green" id="topNet">0.00</strong><small>บาท</small></div>
 </section>
-
-<section class="card">
-  <h2 style="font-size:18px;margin:0 0 14px">📊 สรุปรายได้</h2>
-
-  <div class="field">
-    <h3 class="summary-heading">สรุปรายวัน</h3>
-    <label for="summaryDate">เลือกวันที่</label>
-    <input id="summaryDate" type="date">
-  </div>
-  <div class="results">
-    <div class="metric"><span>รายได้รวม</span><strong id="dayFare">0.00 บาท</strong></div>
-    <div class="metric"><span>ระยะทางรวม</span><strong id="dayKm">0.00 กม.</strong></div>
-    <div class="metric"><span>จำนวนเที่ยว</span><strong id="dayCount">0</strong></div>
-    <div class="metric"><span>รายได้เฉลี่ย/กม.</span><strong id="dayRate">— บาท</strong></div>
-    <div class="metric"><span>ค่าไฟประมาณ</span><strong id="dayEnergy">0.00 บาท</strong></div>
-    <div class="metric"><span>หลังหักค่าไฟ</span><strong id="dayNet">0.00 บาท</strong></div>
-  </div>
-  <div class="summary-platform">
-    <div class="metric"><span>รายได้ Bolt</span><strong id="dayBolt">0.00 บาท</strong></div>
-    <div class="metric"><span>รายได้ Grab</span><strong id="dayGrab">0.00 บาท</strong></div>
-  </div>
-
-  <div class="field" style="margin-top:22px">
-    <h3 class="summary-heading">สรุปรายเดือน</h3>
-    <label for="summaryMonth">เลือกเดือน</label>
-    <input id="summaryMonth" type="month">
-  </div>
-  <div class="results">
-    <div class="metric"><span>รายได้รวม</span><strong id="monthFare">0.00 บาท</strong></div>
-    <div class="metric"><span>ระยะทางรวม</span><strong id="monthKm">0.00 กม.</strong></div>
-    <div class="metric"><span>จำนวนเที่ยว</span><strong id="monthCount">0</strong></div>
-    <div class="metric"><span>รายได้เฉลี่ย/กม.</span><strong id="monthRate">— บาท</strong></div>
-    <div class="metric"><span>ค่าไฟประมาณ</span><strong id="monthEnergy">0.00 บาท</strong></div>
-    <div class="metric"><span>หลังหักค่าไฟ</span><strong id="monthNet">0.00 บาท</strong></div>
-  </div>
-  <div class="summary-platform">
-    <div class="metric"><span>รายได้ Bolt</span><strong id="monthBolt">0.00 บาท</strong></div>
-    <div class="metric"><span>รายได้ Grab</span><strong id="monthGrab">0.00 บาท</strong></div>
-  </div>
-
-  <h3 class="summary-heading" style="margin-top:20px">แยกรายวันในเดือนนี้</h3>
-  <div class="tablewrap summary-days">
-    <table>
-      <thead><tr>
-        <th>วันที่</th><th>เที่ยว</th><th>กม.</th><th>รายได้</th><th>ค่าไฟ</th><th>สุทธิ</th>
-      </tr></thead>
-      <tbody id="monthDays"></tbody>
-    </table>
-  </div>
-  <p class="summary-note">หมายเหตุ: ค่าไฟคำนวณจากค่าไฟต่อกิโลที่บันทึกไว้ในแต่ละเที่ยว หากเป็นประวัติเก่าที่ไม่มีข้อมูลค่าไฟ ระบบจะแสดงค่าไฟเป็น 0 บาท</p>
+<section class="card" id="entry">
+ <div class="cardhead"><h2 id="formTitle">➕ เพิ่มข้อมูลเที่ยวใหม่</h2><div class="field datebox"><input id="tripDate" type="date" aria-label="วันที่เดินทาง"></div></div>
+ <div class="formgrid">
+  <div class="field"><label for="platform">แพลตฟอร์ม</label><select id="platform"><option value="Bolt">🟠 Bolt</option><option value="Grab">🟢 Grab</option></select></div>
+  <div class="field"><label for="pickup">ระยะทางไปรับ (กม.)</label><input id="pickup" type="number" min="0" step="0.01" placeholder="เช่น 5"></div>
+  <div class="field"><label for="delivery">ระยะทางไปส่ง (กม.)</label><input id="delivery" type="number" min="0" step="0.01" placeholder="เช่น 18"></div>
+  <div class="field"><label for="fare">รายได้ (บาท)</label><input id="fare" type="number" min="0" step="0.01" placeholder="เช่น 220"></div>
+  <div class="field"><label for="incentive">อินเซนทีฟ (บาท)</label><input id="incentive" type="number" min="0" step="0.01" value="0" placeholder="0"></div>
+  <div class="field"><label for="mode">ประเภทงาน</label><select id="mode"><option>Priority</option><option>Basic</option><option>Grab</option><option>อื่น ๆ</option></select></div>
+  <div class="field"><label for="startTime">เวลาเริ่มรับงาน</label><input id="startTime" type="time"></div>
+  <div class="field"><label for="endTime">เวลาส่งเสร็จ</label><input id="endTime" type="time"></div>
+  <div class="field"><label for="minutes">เวลาใช้ทั้งหมด (นาที)</label><input id="minutes" type="number" min="0" step="1" placeholder="คำนวณจากเวลา"></div>
+  <div class="field"><label for="energy">ค่าไฟต่อกิโล (บาท)</label><input id="energy" type="number" min="0" step="0.01" value="0.60"></div>
+ </div>
+ <div class="results" aria-live="polite">
+  <div class="metric"><span>ระยะทางรวม</span><strong id="totalKm">— กม.</strong></div><div class="metric"><span>รายได้ต่อกม.</span><strong id="perKm">— บาท</strong></div><div class="metric"><span>รายได้ต่อชั่วโมง</span><strong id="perHour">— บาท</strong></div><div class="metric"><span>สุทธิหลังหักค่าไฟ</span><strong id="afterPower">— บาท</strong></div>
+ </div>
+ <div class="formbottom"><div class="field"><label for="note">หมายเหตุ (ถ้ามี)</label><input id="note" type="text" maxlength="120" placeholder="บันทึกรายละเอียดเพิ่มเติม"></div><button class="primary" id="save">＋ บันทึกข้อมูล</button></div>
+ <div class="actionrow" id="editActions" hidden><button class="secondary" id="cancelEdit">ยกเลิกการแก้ไข</button></div><div id="saveStatus" class="status">✓ Auto Save เปิดใช้งาน</div>
+ <p class="note">กำไรสุทธิในแอปนี้คำนวณจาก รายได้ + อินเซนทีฟ − ค่าไฟโดยประมาณ (ระยะทางรวม × ค่าไฟต่อกิโล)</p>
 </section>
-
-<section class="card">
-
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<h2 style="font-size:18px;margin:0">ประวัติเที่ยว</h2>
-<button class="secondary" id="export">ส่งออก CSV</button>
-</div>
-
-<div class="results" style="margin-top:13px">
-<div class="metric"><span>รายได้รวม</span><strong id="sumFare">0.00 บาท</strong></div>
-<div class="metric"><span>ระยะทางรวม</span><strong id="sumKm">0.00 กม.</strong></div>
-<div class="metric"><span>เฉลี่ยรายได้/กม.</span><strong id="avgKm">— บาท</strong></div>
-<div class="metric"><span>จำนวนเที่ยว</span><strong id="tripCount">0</strong></div>
-</div>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
-<th>วันที่</th><th>แพลตฟอร์ม</th><th>ประเภท</th>
-<th>กม.รวม</th><th>รายได้</th><th>บาท/กม.</th>
-</tr>
-</thead>
-<tbody id="history"></tbody>
-</table>
-</div>
-
-<div class="actions">
-<button class="backup" id="backup">⬇ Backup ข้อมูลทั้งหมด</button>
-<button class="restore" id="restore">⬆ Restore ข้อมูล</button>
-<input type="file" id="restoreFile" accept=".json,application/json">
-</div>
-
-<div class="status" id="backupStatus">
-✓ ระบบ Auto Save เปิดใช้งาน
-</div>
-
-<div class="actions">
-<button class="danger" id="clear">ลบประวัติทั้งหมด</button>
-</div>
-
-<small class="note">
-Backup จะเก็บทั้งประวัติเที่ยวและข้อมูลที่กำลังกรอก ส่วน Restore จะนำข้อมูลจากไฟล์สำรองมาแทนที่ข้อมูลปัจจุบัน ควร Backup ก่อน Restore ทุกครั้ง
-</small>
-
+<section class="platforms">
+ <article class="platform bolt"><div class="platformhead"><h3>🟠 Bolt</h3><span class="tag bolt">BOLT</span></div><div class="platformstats"><div><small>รายได้</small><strong class="income" id="dayBoltFare">0</strong><small>บาท</small></div><div><small>ระยะทาง</small><strong class="distance" id="dayBoltKm">0</strong><small>กม.</small></div><div><small>กำไรสุทธิ</small><strong class="net" id="dayBoltNet">0</strong><small>บาท</small></div></div></article>
+ <article class="platform grab"><div class="platformhead"><h3>🟢 Grab</h3><span class="tag grab">GRAB</span></div><div class="platformstats"><div><small>รายได้</small><strong class="income" id="dayGrabFare">0</strong><small>บาท</small></div><div><small>ระยะทาง</small><strong class="distance" id="dayGrabKm">0</strong><small>กม.</small></div><div><small>กำไรสุทธิ</small><strong class="net" id="dayGrabNet">0</strong><small>บาท</small></div></div></article>
 </section>
+<section class="card" id="summary"><div class="cardhead"><h2>📊 สรุปรายได้</h2></div>
+ <div class="filters"><div class="field"><label for="summaryDate">สรุปรายวัน</label><input id="summaryDate" type="date"></div><div class="field"><label for="summaryMonth">สรุปรายเดือน</label><input id="summaryMonth" type="month"></div></div>
+ <h3 class="sectiontitle">สรุปประจำวันที่เลือก</h3><div class="results"><div class="metric"><span>รายได้รวม</span><strong id="dayFare">0.00</strong></div><div class="metric"><span>อินเซนทีฟ</span><strong id="dayIncentive" class="green">0.00</strong></div><div class="metric"><span>ระยะทางรวม</span><strong id="dayKm">0.00</strong></div><div class="metric"><span>จำนวนเที่ยว</span><strong id="dayCount">0</strong></div><div class="metric"><span>ค่าไฟประมาณ</span><strong id="dayEnergy" class="red">0.00</strong></div><div class="metric"><span>กำไรสุทธิ</span><strong id="dayNet" class="green">0.00</strong></div><div class="metric"><span>Bolt สุทธิ</span><strong id="dayBolt" class="boltaccent">0.00</strong></div><div class="metric"><span>Grab สุทธิ</span><strong id="dayGrab" class="grabaccent">0.00</strong></div></div>
+ <h3 class="sectiontitle">สรุปรายเดือนที่เลือก</h3><div class="results"><div class="metric"><span>รายได้รวม</span><strong id="monthFare">0.00</strong></div><div class="metric"><span>อินเซนทีฟ</span><strong id="monthIncentive" class="green">0.00</strong></div><div class="metric"><span>ระยะทางรวม</span><strong id="monthKm">0.00</strong></div><div class="metric"><span>จำนวนเที่ยว</span><strong id="monthCount">0</strong></div><div class="metric"><span>ค่าไฟประมาณ</span><strong id="monthEnergy" class="red">0.00</strong></div><div class="metric"><span>กำไรสุทธิ</span><strong id="monthNet" class="green">0.00</strong></div><div class="metric"><span>Bolt สุทธิ</span><strong id="monthBolt" class="boltaccent">0.00</strong></div><div class="metric"><span>Grab สุทธิ</span><strong id="monthGrab" class="grabaccent">0.00</strong></div></div>
+ <h3 class="sectiontitle">แยกรายวันในเดือนนี้</h3><div class="tablewrap summarydays"><table><thead><tr><th>วันที่</th><th>เที่ยว</th><th>รายได้</th><th>อินเซนทีฟ</th><th>กม.</th><th>ค่าไฟ</th><th>สุทธิ</th></tr></thead><tbody id="monthDays"></tbody></table></div>
+</section>
+<section class="card"><div class="cardhead"><h2>🧾 ประวัติการเดินทาง</h2><div class="historytools"><button class="secondary" id="export">ส่งออก CSV</button></div></div>
+ <div class="results"><div class="metric"><span>รายได้รวมทั้งหมด</span><strong id="sumFare">0.00</strong></div><div class="metric"><span>อินเซนทีฟรวม</span><strong id="sumIncentive" class="green">0.00</strong></div><div class="metric"><span>ระยะทางรวม</span><strong id="sumKm">0.00</strong></div><div class="metric"><span>จำนวนเที่ยว</span><strong id="tripCount">0</strong></div></div>
+ <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>วันที่</th><th>แพลตฟอร์ม</th><th>ประเภท</th><th>กม.รวม</th><th>รายได้</th><th>อินเซนทีฟ</th><th>สุทธิ</th><th>จัดการ</th></tr></thead><tbody id="history"></tbody></table></div>
+ <div class="actionrow"><button class="backup" id="backup">⬇ Backup ข้อมูล</button><button class="secondary" id="restore">⬆ Restore ข้อมูล</button><input type="file" id="restoreFile" accept=".json,application/json"></div><div class="status" id="backupStatus">✓ Auto Save ทำงานอยู่</div>
+ <div class="actionrow"><button class="danger" id="clear">ลบประวัติทั้งหมด</button></div><p class="note">ควร Backup ก่อนเปลี่ยนอุปกรณ์หรือ Restore ข้อมูล ไฟล์สำรองรองรับไฟล์เดิมจาก Bolt Calculator ด้วย</p>
+</section><div class="footer">DRIVE CALCULATOR · BOLT 🟠 / GRAB 🟢</div>
 </main>
-
 <script>
+'use strict';
 const $=id=>document.getElementById(id);
-
-const STORAGE_TRIPS='boltCalcTrips';
-const STORAGE_DRAFT='boltCalcDraft';
-const BACKUP_VERSION=1;
-
-const fields=[
-'tripDate','platform','pickup','delivery','fare',
-'mode','startTime','endTime','minutes','energy'
-];
-
+const STORAGE_TRIPS='boltCalcTrips',STORAGE_DRAFT='boltCalcDraft',BACKUP_VERSION=2;
+const fields=['tripDate','platform','pickup','delivery','fare','incentive','mode','startTime','endTime','minutes','energy','note'];
+let editingId=null;
 const num=id=>Number($(id).value);
-
-const fmt=n=>Number(n).toLocaleString('th-TH',{
- minimumFractionDigits:2,
- maximumFractionDigits:2
-});
-
-function localDateISO(){
- const d=new Date();
- const tz=d.getTimezoneOffset();
- return new Date(d.getTime()-tz*60000).toISOString().slice(0,10);
-}
-
-// อ่านข้อมูลอย่างปลอดภัย
-function read(){
- try{
-  const data=JSON.parse(localStorage.getItem(STORAGE_TRIPS)||'[]');
-  return Array.isArray(data)?data:[];
- }catch(e){
-  return [];
- }
-}
-
-function write(rows){
- try{
-  localStorage.setItem(STORAGE_TRIPS,JSON.stringify(rows));
-  return true;
- }catch(e){
-  setStatus('พื้นที่เก็บข้อมูลเต็มหรือไม่สามารถบันทึกได้','error');
-  return false;
- }
-}
-
-function setStatus(message,type='success'){
- const el=$('saveStatus');
- el.textContent=message;
- el.className='status'+(type==='error'?' error':'');
-}
-
-// บันทึกข้อมูลที่กำลังกรอก
-function saveDraft(){
- const draft={};
-
- fields.forEach(id=>{
-  draft[id]=$(id).value;
- });
-
- try{
-  localStorage.setItem(STORAGE_DRAFT,JSON.stringify(draft));
-  setStatus('✓ บันทึกอัตโนมัติแล้ว');
- }catch(e){
-  setStatus('ไม่สามารถบันทึกข้อมูลได้','error');
- }
-}
-
-function loadDraft(){
- try{
-  const draft=JSON.parse(localStorage.getItem(STORAGE_DRAFT)||'null');
-
-  if(!draft){
-   $('tripDate').value=localDateISO();
-   return;
-  }
-
-  fields.forEach(id=>{
-   if(Object.prototype.hasOwnProperty.call(draft,id)){
-    $(id).value=draft[id];
-   }
-  });
- }catch(e){
-  $('tripDate').value=localDateISO();
- }
-}
-
-function durationFromClock(){
- const start=$('startTime').value;
- const end=$('endTime').value;
-
- if(!start||!end)return null;
-
- const [sh,sm]=start.split(':').map(Number);
- const [eh,em]=end.split(':').map(Number);
-
- let mins=(eh*60+em)-(sh*60+sm);
-
- if(mins<0)mins+=1440;
-
- return mins;
-}
-
-function calc(){
- const p=num('pickup');
- const d=num('delivery');
- const f=num('fare');
- const e=num('energy');
-
- const clockMinutes=durationFromClock();
-
- const manualMinutes=$('minutes').value.trim()===''
-  ?null:Number($('minutes').value);
-
- const m=clockMinutes!==null
-  ?clockMinutes
-  :(manualMinutes??0);
-
- if(clockMinutes!==null){
-  $('minutes').value=clockMinutes;
- }
-
- const fieldsValid=[
-  'pickup','delivery','fare'
- ].every(id=>$(id).value.trim()!=='');
-
- const valid=fieldsValid&&
-  [p,d,f].every(Number.isFinite)&&
-  Number.isFinite(e)&&
-  p>=0&&d>=0&&f>=0&&e>=0&&p+d>0;
-
- const km=valid?p+d:0;
-
- $('totalKm').textContent=valid?fmt(km)+' กม.':'— กม.';
- $('perKm').textContent=valid?fmt(f/km)+' บาท':'— บาท';
- $('perHour').textContent=valid&&m>0
-  ?fmt(f/(m/60))+' บาท':'— บาท';
-
- $('afterPower').textContent=valid
-  ?fmt(f-km*e)+' บาท':'— บาท';
-
- return {
-  valid,p,d,f,m,e,km,
-  rate:valid?f/km:0
- };
-}
-
-// โหลดข้อมูลเดิม
-loadDraft();
-
-// Auto Save ทุกครั้งที่เปลี่ยนข้อมูล
-fields.forEach(id=>{
- $(id).addEventListener('input',()=>{
-  if(id==='startTime'||id==='endTime'){
-   const mins=durationFromClock();
-   if(mins!==null){
-    $('minutes').value=mins;
-   }
-  }
-
-  calc();
-  saveDraft();
- });
-
- $(id).addEventListener('change',()=>{
-  calc();
-  saveDraft();
- });
-});
-
-// แสดงประวัติ
-function escapeHTML(value){
- return String(value??'').replace(/[&<>"']/g,char=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- })[char]);
-}
-
-function getSummary(rows){
- const km=rows.reduce((sum,r)=>sum+Number(r.km||0),0);
- const fare=rows.reduce((sum,r)=>sum+Number(r.fare||0),0);
- const energy=rows.reduce((sum,r)=>sum+(Number(r.energy||0)*Number(r.km||0)),0);
- return {
-  km,fare,energy,net:fare-energy,
-  count:rows.length,
-  rate:km?fare/km:0,
-  bolt:rows.filter(r=>(r.platform||'Bolt')==='Bolt').reduce((sum,r)=>sum+Number(r.fare||0),0),
-  grab:rows.filter(r=>r.platform==='Grab').reduce((sum,r)=>sum+Number(r.fare||0),0)
- };
-}
-
-function showSummary(prefix,rows){
- const x=getSummary(rows);
- $(prefix+'Fare').textContent=fmt(x.fare)+' บาท';
- $(prefix+'Km').textContent=fmt(x.km)+' กม.';
- $(prefix+'Count').textContent=x.count;
- $(prefix+'Rate').textContent=x.km?fmt(x.rate)+' บาท':'— บาท';
- $(prefix+'Energy').textContent=fmt(x.energy)+' บาท';
- $(prefix+'Net').textContent=fmt(x.net)+' บาท';
- $(prefix+'Bolt').textContent=fmt(x.bolt)+' บาท';
- $(prefix+'Grab').textContent=fmt(x.grab)+' บาท';
-}
-
-function renderSummary(rows){
- const selectedDate=$('summaryDate').value||localDateISO();
- const selectedMonth=$('summaryMonth').value||localDateISO().slice(0,7);
- const daily=rows.filter(r=>r.date===selectedDate);
- const monthly=rows.filter(r=>String(r.date||'').slice(0,7)===selectedMonth);
-
- showSummary('day',daily);
- showSummary('month',monthly);
-
- const byDay={};
- monthly.forEach(r=>{
-  const date=r.date||'ไม่ระบุวันที่';
-  if(!byDay[date])byDay[date]=[];
-  byDay[date].push(r);
- });
-
- const dayRows=Object.keys(byDay).sort((a,b)=>b.localeCompare(a)).map(date=>{
-  const x=getSummary(byDay[date]);
-  return `<tr>
-   <td>${escapeHTML(date)}</td>
-   <td>${x.count}</td>
-   <td>${fmt(x.km)}</td>
-   <td>${fmt(x.fare)}</td>
-   <td>${fmt(x.energy)}</td>
-   <td>${fmt(x.net)}</td>
-  </tr>`;
- }).join('');
-
- $('monthDays').innerHTML=dayRows||
-  '<tr><td colspan="6" class="empty">ยังไม่มีข้อมูลในเดือนนี้</td></tr>';
-}
-
-function render(){
- const rows=read();
-
- const km=rows.reduce((a,r)=>a+Number(r.km||0),0);
- const fare=rows.reduce((a,r)=>a+Number(r.fare||0),0);
-
- $('sumFare').textContent=fmt(fare)+' บาท';
- $('sumKm').textContent=fmt(km)+' กม.';
- $('avgKm').textContent=km?fmt(fare/km)+' บาท':'— บาท';
- $('tripCount').textContent=rows.length;
-
- $('history').innerHTML=rows.slice().reverse().map(r=>`
- <tr>
-  <td>${escapeHTML(r.date)}</td>
-  <td>${escapeHTML(r.platform||'Bolt')}</td>
-  <td>${escapeHTML(r.mode)}</td>
-  <td>${fmt(Number(r.km)||0)}</td>
-  <td>${fmt(Number(r.fare)||0)}</td>
-  <td>${fmt(Number(r.rate)||0)}</td>
- </tr>
- `).join('');
-
- if(!rows.length){
-  $('history').innerHTML=
-   '<tr><td colspan="6" class="empty">ยังไม่มีประวัติเที่ยว</td></tr>';
- }
-
- renderSummary(rows);
-}
-
-// บันทึกเที่ยว
-$('save').addEventListener('click',()=>{
- const c=calc();
-
- if(!c.valid){
-  alert('กรุณากรอกระยะทางไปรับ ระยะทางไปส่ง และรายได้ให้ถูกต้อง');
-  return;
- }
-
- const rows=read();
-
- rows.push({
-  date:$('tripDate').value||localDateISO(),
-  platform:$('platform').value,
-  mode:$('mode').value,
-  pickup:c.p,
-  delivery:c.d,
-  km:c.km,
-  fare:c.f,
-  rate:c.rate,
-  minutes:c.m,
-  energy:c.e,
-  startTime:$('startTime').value,
-  endTime:$('endTime').value
- });
-
- if(!write(rows))return;
-
- render();
-
- alert('บันทึกเที่ยวแล้ว');
-
- // ล้างข้อมูลระยะทางและรายได้สำหรับเที่ยวถัดไป
- ['pickup','delivery','fare','startTime','endTime','minutes']
- .forEach(id=>$(id).value='');
-
- calc();
- saveDraft();
-});
-
-// ลบประวัติ
-$('clear').addEventListener('click',()=>{
- if(confirm('ต้องการลบประวัติทั้งหมดใช่ไหม?')){
-  if(write([])){
-   render();
-   alert('ลบประวัติแล้ว');
-  }
- }
-});
-
-// CSV เดิม
-$('export').addEventListener('click',()=>{
- const rows=read();
-
- if(!rows.length){
-  alert('ยังไม่มีประวัติให้ส่งออก');
-  return;
- }
-
- const csv=[
- ['วันที่','แพลตฟอร์ม','ประเภทงาน','เวลาเริ่มรับงาน',
- 'เวลาส่งเสร็จ','ระยะไปรับ (กม.)','ระยะไปส่ง (กม.)',
- 'ระยะรวม (กม.)','รายได้ (บาท)','บาท/กม.','เวลา (นาที)'],
- ...rows.map(r=>[
-  r.date,r.platform||'Bolt',r.mode,r.startTime,r.endTime,
-  r.pickup,r.delivery,r.km,r.fare,r.rate,r.minutes
- ])
- ].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
-
- downloadFile(
-  new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),
-  'bolt-grab-trips.csv'
- );
-});
-
-// ฟังก์ชันดาวน์โหลด
-function downloadFile(blob,filename){
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
-
- a.href=url;
- a.download=filename;
- document.body.appendChild(a);
- a.click();
- a.remove();
-
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-// BACKUP: เก็บทั้งประวัติและข้อมูลที่กำลังกรอก
-$('backup').addEventListener('click',()=>{
- try{
-  const backupData={
-   app:'Bolt Calculator',
-   version:BACKUP_VERSION,
-   exportedAt:new Date().toISOString(),
-   trips:read(),
-   draft:JSON.parse(localStorage.getItem(STORAGE_DRAFT)||'null')
-  };
-
-  const blob=new Blob(
-   [JSON.stringify(backupData,null,2)],
-   {type:'application/json'}
-  );
-
-  const date=localDateISO();
-
-  downloadFile(blob,'bolt-calculator-backup-'+date+'.json');
-
-  $('backupStatus').textContent='✓ สร้างไฟล์ Backup แล้ว';
- }catch(e){
-  $('backupStatus').textContent='ไม่สามารถสร้าง Backup ได้';
- }
-});
-
-// ตรวจสอบข้อมูลก่อน Restore
-function validTrips(data){
- if(!Array.isArray(data))return false;
-
- return data.every(r=>
-  r&&typeof r==='object'&&
-  typeof r.date==='string'&&
-  Number.isFinite(Number(r.km))&&
-  Number.isFinite(Number(r.fare))&&
-  Number.isFinite(Number(r.rate))&&
-  Number.isFinite(Number(r.pickup))&&
-  Number.isFinite(Number(r.delivery))
- );
-}
-
-function validDraft(draft){
- if(draft===null)return true;
- if(!draft||typeof draft!=='object'||Array.isArray(draft))return false;
-
- return fields.every(id=>
-  !Object.prototype.hasOwnProperty.call(draft,id)||
-  typeof draft[id]==='string'
- );
-}
-
-// RESTORE
-$('restore').addEventListener('click',()=>{
- $('restoreFile').click();
-});
-
-$('restoreFile').addEventListener('change',async event=>{
- const file=event.target.files[0];
-
- if(!file)return;
-
- try{
-  const text=await file.text();
-  const data=JSON.parse(text);
-
-  if(data.app!=='Bolt Calculator'||
-     data.version!==BACKUP_VERSION||
-     !validTrips(data.trips)||
-     !validDraft(data.draft)){
-   throw new Error('Invalid backup');
-  }
-
-  if(!confirm(
-   'ต้องการ Restore ข้อมูลจากไฟล์นี้ใช่ไหม?\n\n'+
-   'ประวัติ '+data.trips.length+' เที่ยว\n'+
-   'ข้อมูลปัจจุบันจะถูกแทนที่'
-  )){
-   event.target.value='';
-   return;
-  }
-
-  // สำรองข้อมูลปัจจุบันก่อน Restore
-  const oldTrips=localStorage.getItem(STORAGE_TRIPS);
-  const oldDraft=localStorage.getItem(STORAGE_DRAFT);
-
-  try{
-   localStorage.setItem(STORAGE_TRIPS,JSON.stringify(data.trips));
-
-   if(data.draft){
-    localStorage.setItem(STORAGE_DRAFT,JSON.stringify(data.draft));
-   }else{
-    localStorage.removeItem(STORAGE_DRAFT);
-   }
-  }catch(e){
-   if(oldTrips===null)localStorage.removeItem(STORAGE_TRIPS);
-   else localStorage.setItem(STORAGE_TRIPS,oldTrips);
-
-   if(oldDraft===null)localStorage.removeItem(STORAGE_DRAFT);
-   else localStorage.setItem(STORAGE_DRAFT,oldDraft);
-
-   throw e;
-  }
-
-  alert('Restore สำเร็จ! กำลังโหลดข้อมูลใหม่');
-
-  location.reload();
-
- }catch(e){
-  alert('ไม่สามารถ Restore ได้ ไฟล์อาจไม่ถูกต้องหรือเสียหาย');
- }finally{
-  event.target.value='';
- }
-});
-
-// บันทึกซ้ำเมื่อออกจากหน้า
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){
-  saveDraft();
- }
-});
-
-window.addEventListener('pagehide',saveDraft);
-
-// ตั้งค่าวันที่เริ่มต้นของตัวกรองสรุป
-if(!$('summaryDate').value)$('summaryDate').value=localDateISO();
-if(!$('summaryMonth').value)$('summaryMonth').value=localDateISO().slice(0,7);
-
-$('summaryDate').addEventListener('change',render);
-$('summaryMonth').addEventListener('change',render);
-
-// เริ่มต้น
-render();
-calc();
-</script>
-</body>
-</html>
+const fmt=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function localDateISO(){const d=new Date(),tz=d.getTimezoneOffset();return new Date(d.getTime()-tz*60000).toISOString().slice(0,10)}
+function read(){try{const a=JSON.parse(localStorage.getItem(STORAGE_TRIPS)||'[]');return Array.isArray(a)?a:[]}catch{return []}}
+function write(rows){try{localStorage.setItem(STORAGE_TRIPS,JSON.stringify(rows));return true}catch(e){setStatus('บันทึกไม่ได้ พื้นที่จัดเก็บอาจเต็ม','error');return false}}
+function setStatus(s,type='success'){$('saveStatus').textContent=s;$('saveStatus').className='status'+(type==='error'?' error':'')}
+function saveDraft(){const d={};fields.forEach(id=>d[id]=$(id).value);try{localStorage.setItem(STORAGE_DRAFT,JSON.stringify(d))}catch{} }
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(STORAGE_DRAFT)||'null');if(d)fields.forEach(id=>{if(Object.hasOwn(d,id))$(id).value=d[id]});else $('tripDate').value=localDateISO()}catch{$('tripDate').value=localDateISO()}}
+function durationFromClock(){const s=$('startTime').value,e=$('endTime').value;if(!s||!e)return null;const [sh,sm]=s.split(':').map(Number),[eh,em]=e.split(':').map(Number);let m=eh*60+em-(sh*60+sm);if(m<0)m+=1440;return m}
+function calc(){const p=num('pickup'),d=num('delivery'),f=num('fare'),inc=num('incentive'),e=num('energy');const clock=durationFromClock(),manual=$('minutes').value.trim()===''?null:Number($('minutes').value),m=clock!==null?clock:(manual??0);if(clock!==null)$('minutes').value=clock;const valid=['pickup','delivery','fare'].every(id=>$(id).value.trim()!=='')&&[p,d,f,inc,e].every(Number.isFinite)&&p>=0&&d>=0&&f>=0&&inc>=0&&e>=0&&p+d>0;const km=valid?p+d:0,net=valid?f+inc-km*e:0;$('totalKm').textContent=valid?fmt(km)+' กม.':'— กม.';$('perKm').textContent=valid?fmt(f/km)+' บาท':'— บาท';$('perHour').textContent=valid&&m>0?fmt((f+inc)/(m/60))+' บาท':'— บาท';$('afterPower').textContent=valid?fmt(net)+' บาท':'— บาท';return{valid,p,d,f,inc,e,m,km,net,rate:valid?f/km:0}}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rowValues(r){const km=Number(r.km)||0,fare=Number(r.fare)||0,inc=Number(r.incentive)||0,e=Number(r.energy)||0;return{km,fare,inc,energy:km*e,net:fare+inc-km*e}}
+function summary(rows){return rows.reduce((a,r)=>{const x=rowValues(r);a.km+=x.km;a.fare+=x.fare;a.inc+=x.inc;a.energy+=x.energy;a.net+=x.net;a.count++;if((r.platform||'Bolt')==='Bolt')a.bolt+=x.net;else if(r.platform==='Grab')a.grab+=x.net;return a},{km:0,fare:0,inc:0,energy:0,net:0,count:0,bolt:0,grab:0})}
+function setSummary(prefix,x){['Fare','Incentive','Km','Count','Energy','Net','Bolt','Grab'].forEach((k,i)=>{const key=['fare','inc','km','count','energy','net','bolt','grab'][i],el=$(prefix+k);if(el)el.textContent=(key==='count'?x[key]:fmt(x[key]))+(key==='km'?' กม.':key==='count'?'':' บาท')})}
+function renderSummary(rows){const date=$('summaryDate').value||localDateISO(),month=$('summaryMonth').value||localDateISO().slice(0,7);const day=rows.filter(r=>r.date===date),mon=rows.filter(r=>String(r.date||'').slice(0,7)===month);setSummary('day',summary(day));setSummary('month',summary(mon));const daily={};mon.forEach(r=>(daily[r.date||'ไม่ระบุวันที่']??=[]).push(r));$('monthDays').innerHTML=Object.keys(daily).sort((a,b)=>b.localeCompare(a)).map(d=>{const x=summary(daily[d]);return `<tr><td>${escapeHTML(d)}</td><td>${x.count}</td><td>${fmt(x.fare)}</td><td>${fmt(x.inc)}</td><td>${fmt(x.km)}</td><td>${fmt(x.energy)}</td><td class="green">${fmt(x.net)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">ยังไม่มีข้อมูลในเดือนนี้</td></tr>';const b=summary(day.filter(r=>(r.platform||'Bolt')==='Bolt')),g=summary(day.filter(r=>r.platform==='Grab'));$('dayBoltFare').textContent=fmt(b.fare);$('dayBoltKm').textContent=fmt(b.km);$('dayBoltNet').textContent=fmt(b.net);$('dayGrabFare').textContent=fmt(g.fare);$('dayGrabKm').textContent=fmt(g.km);$('dayGrabNet').textContent=fmt(g.net);$('topFare').textContent=fmt(summary(rows.filter(r=>r.date===localDateISO())).fare);$('topIncentive').textContent=fmt(summary(rows.filter(r=>r.date===localDateISO())).inc);$('topKm').textContent=fmt(summary(rows.filter(r=>r.date===localDateISO())).km);$('topNet').textContent=fmt(summary(rows.filter(r=>r.date===localDateISO())).net)}
+function render(){const rows=read(),all=summary(rows);$('sumFare').textContent=fmt(all.fare);$('sumIncentive').textContent=fmt(all.inc);$('sumKm').textContent=fmt(all.km);$('tripCount').textContent=all.count;$('history').innerHTML=rows.slice().reverse().map(r=>{const x=rowValues(r),id=String(r.id??'');const platform=r.platform==='Grab'?'Grab':'Bolt',tag=platform==='Grab'?'grab':'bolt';return `<tr><td>${escapeHTML(r.date)}</td><td><span class="tag ${tag}">${platform}</span></td><td>${escapeHTML(r.mode)}</td><td>${fmt(x.km)}</td><td>${fmt(x.fare)}</td><td>${fmt(x.inc)}</td><td class="green">${fmt(x.net)}</td><td><div class="rowactions"><button class="secondary" data-edit="${escapeHTML(id)}" aria-label="แก้ไข">✏️</button><button class="danger" data-delete="${escapeHTML(id)}" aria-label="ลบ">🗑</button></div></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">ยังไม่มีประวัติเที่ยว</td></tr>';renderSummary(rows)}
+function resetForm(){editingId=null;fields.forEach(id=>{if(id==='platform')$(id).value='Bolt';else if(id==='mode')$(id).value='Priority';else if(id==='energy')$(id).value='0.60';else if(id==='incentive')$(id).value='0';else $(id).value=''});$('tripDate').value=localDateISO();$('formTitle').textContent='➕ เพิ่มข้อมูลเที่ยวใหม่';$('save').textContent='＋ บันทึกข้อมูล';$('editActions').hidden=true;calc();saveDraft()}
+function startEdit(id){const r=read().find(x=>String(x.id)===String(id));if(!r)return;editingId=id;const vals={tripDate:r.date,platform:r.platform||'Bolt',pickup:r.pickup,delivery:r.delivery,fare:r.fare,incentive:r.incentive??0,mode:r.mode||'Priority',startTime:r.startTime||'',endTime:r.endTime||'',minutes:r.minutes??'',energy:r.energy??0,note:r.note||''};fields.forEach(k=>$(k).value=vals[k]??'');$('formTitle').textContent='✏️ แก้ไขข้อมูลเที่ยว';$('save').textContent='บันทึกการแก้ไข';$('editActions').hidden=false;calc();$('entry').scrollIntoView({behavior:'smooth',block:'start'})}
+fields.forEach(id=>{[ 'input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{if(id==='startTime'||id==='endTime'){const m=durationFromClock();if(m!==null)$('minutes').value=m}calc();saveDraft();setStatus('✓ บันทึกแบบฟอร์มอัตโนมัติแล้ว')}))});
+$('save').addEventListener('click',()=>{const c=calc();if(!c.valid){alert('กรุณากรอกระยะทางไปรับ ระยะทางไปส่ง และรายได้ให้ถูกต้อง');return}const rows=read(),record={id:editingId??(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),date:$('tripDate').value||localDateISO(),platform:$('platform').value,mode:$('mode').value,pickup:c.p,delivery:c.d,km:c.km,fare:c.f,incentive:c.inc,rate:c.rate,minutes:c.m,energy:c.e,startTime:$('startTime').value,endTime:$('endTime').value,note:$('note').value};if(editingId!==null){const i=rows.findIndex(r=>String(r.id)===String(editingId));if(i<0){alert('ไม่พบรายการที่ต้องการแก้ไข');return}rows[i]={...rows[i],...record}}else rows.push(record);if(!write(rows))return;render();setStatus(editingId!==null?'✓ แก้ไขข้อมูลแล้ว':'✓ บันทึกเที่ยวแล้ว');resetForm()});
+$('cancelEdit').addEventListener('click',resetForm);
+$('history').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit)startEdit(edit.dataset.edit);if(del){const id=del.dataset.delete;if(!confirm('ต้องการลบเที่ยวนี้ใช่ไหม?'))return;const rows=read().filter(r=>String(r.id)!==String(id));if(write(rows)){render();if(String(editingId)===String(id))resetForm()}}});
+$('clear').addEventListener('click',()=>{if(confirm('ต้องการลบประวัติทั้งหมดใช่ไหม?')){if(write([])){render();resetForm();alert('ลบประวัติแล้ว')}}});
+function downloadFile(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('export').addEventListener('click',()=>{const rows=read();if(!rows.length){alert('ยังไม่มีประวัติให้ส่งออก');return}const data=[['วันที่','แพลตฟอร์ม','ประเภทงาน','เวลาเริ่ม','เวลาจบ','ระยะไปรับ','ระยะไปส่ง','ระยะรวม','รายได้','อินเซนทีฟ','ค่าไฟต่อกม.','ค่าไฟรวม','กำไรสุทธิ','เวลา(นาที)','หมายเหตุ'],...rows.map(r=>{const x=rowValues(r);return[r.date,r.platform||'Bolt',r.mode,r.startTime,r.endTime,r.pickup,r.delivery,x.km,x.fare,x.inc,r.energy,x.energy,x.net,r.minutes,r.note]})];const csv=data.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');downloadFile(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'drive-calculator-trips.csv')});
+$('backup').addEventListener('click',()=>{try{const data={app:'Drive Calculator',legacyApp:'Bolt Calculator',version:BACKUP_VERSION,exportedAt:new Date().toISOString(),trips:read(),draft:JSON.parse(localStorage.getItem(STORAGE_DRAFT)||'null')};downloadFile(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'drive-calculator-backup-'+localDateISO()+'.json');$('backupStatus').textContent='✓ สร้างไฟล์ Backup แล้ว'}catch{$('backupStatus').textContent='ไม่สามารถสร้าง Backup ได้'}});
+function validTrips(a){return Array.isArray(a)&&a.every(r=>r&&typeof r==='object'&&typeof r.date==='string'&&['km','fare','pickup','delivery'].every(k=>Number.isFinite(Number(r[k])))&&Number.isFinite(Number(r.rate??0)))}
+$('restore').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),appOk=['Bolt Calculator','Drive Calculator'].includes(data.app)||data.legacyApp==='Bolt Calculator';if(!appOk||![1,2].includes(data.version)||!validTrips(data.trips))throw Error('invalid');const draft=data.draft??null;if(draft!==null&&(!draft||typeof draft!=='object'||Array.isArray(draft)))throw Error('draft');if(!confirm('Restore ประวัติ '+data.trips.length+' เที่ยวใช่ไหม? ข้อมูลปัจจุบันจะถูกแทนที่'))return;const oldT=localStorage.getItem(STORAGE_TRIPS),oldD=localStorage.getItem(STORAGE_DRAFT);try{localStorage.setItem(STORAGE_TRIPS,JSON.stringify(data.trips.map(r=>({...r,incentive:Number(r.incentive)||0,id:r.id??undefined}))));if(draft)localStorage.setItem(STORAGE_DRAFT,JSON.stringify(draft));else localStorage.removeItem(STORAGE_DRAFT)}catch(err){if(oldT===null)localStorage.removeItem(STORAGE_TRIPS);else localStorage.setItem(STORAGE_TRIPS,oldT);if(oldD===null)localStorage.removeItem(STORAGE_DRAFT);else localStorage.setItem(STORAGE_DRAFT,oldD);throw err}alert('Restore สำเร็จ');location.reload()}catch{alert('Restore ไม่สำเร็จ ไฟล์อาจไม่ถูกต้องหรือเสียหาย')}finally{e.target.value=''}});
+$('summaryDate').addEventListener('change',render);$('summaryMonth').addEventListener('change',render);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft()});window.addEventListener('pagehide',saveDraft);
+loadDraft();if(!$('summaryDate').value)$('summaryDate').value=localDateISO();if(!$('summaryMonth').value)$('summaryMonth').value=localDateISO().slice(0,7);render();calc();
+</script></body></html>
