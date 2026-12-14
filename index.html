@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06152b">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#06152b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drive Calculator">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>Drive Calculator</title>
 <style>
 :root{color-scheme:dark;--bg:#061326;--panel:#0c2341;--panel2:#102d52;--line:#24466e;--text:#eff7ff;--muted:#a9c3df;--blue:#08a9f5;--blue2:#0875d1;--bolt:#ff9a24;--boltDark:#4b2708;--grab:#25dc79;--grabDark:#063d29;--yellow:#ffd12d;--red:#ff514e;--profit:#72f36a;--shadow:0 12px 30px #0005}
@@ -98,4 +105,14 @@ $('restore').addEventListener('click',()=>$('restoreFile').click());
 $('restoreFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),appOk=['Bolt Calculator','Drive Calculator'].includes(data.app)||data.legacyApp==='Bolt Calculator';if(!appOk||![1,2].includes(data.version)||!validTrips(data.trips))throw Error('invalid');const draft=data.draft??null;if(draft!==null&&(!draft||typeof draft!=='object'||Array.isArray(draft)))throw Error('draft');if(!confirm('Restore ประวัติ '+data.trips.length+' เที่ยวใช่ไหม? ข้อมูลปัจจุบันจะถูกแทนที่'))return;const oldT=localStorage.getItem(STORAGE_TRIPS),oldD=localStorage.getItem(STORAGE_DRAFT);try{localStorage.setItem(STORAGE_TRIPS,JSON.stringify(data.trips.map(r=>({...r,incentive:Number(r.incentive)||0,id:r.id??undefined}))));if(draft)localStorage.setItem(STORAGE_DRAFT,JSON.stringify(draft));else localStorage.removeItem(STORAGE_DRAFT)}catch(err){if(oldT===null)localStorage.removeItem(STORAGE_TRIPS);else localStorage.setItem(STORAGE_TRIPS,oldT);if(oldD===null)localStorage.removeItem(STORAGE_DRAFT);else localStorage.setItem(STORAGE_DRAFT,oldD);throw err}alert('Restore สำเร็จ');location.reload()}catch{alert('Restore ไม่สำเร็จ ไฟล์อาจไม่ถูกต้องหรือเสียหาย')}finally{e.target.value=''}});
 $('summaryDate').addEventListener('change',render);$('summaryMonth').addEventListener('change',render);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft()});window.addEventListener('pagehide',saveDraft);
 loadDraft();if(!$('summaryDate').value)$('summaryDate').value=localDateISO();if(!$('summaryMonth').value)$('summaryMonth').value=localDateISO().slice(0,7);render();calc();
-</script></body></html>
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.warn("Drive Calculator: service worker registration failed", error);
+    });
+  });
+}
+</script>
+</body></html>
